@@ -14,8 +14,8 @@
           <input class="inp" type="text" name="phone" placeholder="请输入手机号">
         </div>
         <div class="form-item">
-          <input class="inp" type="text" name="code" placeholder="请输入图形验证码">
-          <img src="@/assets/code.png" alt="">
+          <input v-model="picCode" class="inp" type="text" name="code" placeholder="请输入图形验证码">
+          <img v-if="picUrl" :src="picUrl" @click="getPicCode" alt="">
         </div>
         <div class="form-item">
           <input class="inp" type="text" name="mailcode" placeholder="请输入短信验证码">
@@ -30,8 +30,27 @@
 </template>
 
 <script>
+import request from '@/utils/request'
 export default {
-  name: 'LoginComponent'
+  name: 'LoginComponent',
+  data () {
+    return {
+      picCode: '', // 用户输入的图形验证码
+      picKey: '', // 每个图形验证码的唯一标识
+      picUrl: '' // 用于渲染的图形验证码的图片地址
+    }
+  },
+  async created () {
+    this.getPicCode()
+  },
+  methods: {
+    async getPicCode () {
+      const res = await request.get('/captcha/image')
+      const { data: { base64, key } } = res
+      this.picUrl = base64
+      this.picKey = key
+    }
+  }
 }
 </script>
 
