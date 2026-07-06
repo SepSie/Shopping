@@ -1,8 +1,9 @@
 // 按需导入
 import Vue from 'vue'
-import { Button, Switch, Rate, Tabbar, TabbarItem, NavBar } from 'vant'
+import { Button, Switch, Rate, Tabbar, TabbarItem, NavBar, Toast } from 'vant'
 
 Vue.use(Button)
+Vue.use(Toast)
 Vue.use(Switch)
 Vue.use(Rate)
 Vue.use(Tabbar)

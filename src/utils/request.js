@@ -2,7 +2,7 @@ import axios from 'axios'
 // 创建axios实例，将来对创建出来的axios实例自定义配置
 // 好处：不会污染原来的axios实例
 const instance = axios.create({
-  baseURL: 'http://smart-shop.itheima.net/index.php?s=/api',
+  baseURL: '/api',
   timeout: 1000
 })
 

@@ -1,7 +1,7 @@
 <template>
   <div class="login">
     <!-- 头部 -->
-    <van-nav-bar title="登录" left-arrow/>
+    <van-nav-bar title="登录" left-arrow @click-left="$router.back()"/>
     <!-- 主体部分 -->
     <div class="container">
       <div class="title">
@@ -11,7 +11,7 @@
 
       <form action="">
         <div class="form-item">
-          <input class="inp" type="text" name="phone" placeholder="请输入手机号">
+          <input v-model="mobile" class="inp" type="text" name="phone" placeholder="请输入手机号">
         </div>
         <div class="form-item">
           <input v-model="picCode" class="inp" type="text" name="code" placeholder="请输入图形验证码">
@@ -19,7 +19,9 @@
         </div>
         <div class="form-item">
           <input class="inp" type="text" name="mailcode" placeholder="请输入短信验证码">
-          <button>获取验证码</button>
+          <button type="button" @click="getCode">
+            {{ this.second === this.totalSecond ? '获取验证码' : this.second + '秒后重新获取' }}
+          </button>
         </div>
 
         <div class="login-btn">登录</div>
@@ -30,14 +32,19 @@
 </template>
 
 <script>
-import request from '@/utils/request'
+import { getPicCode, getMsgCode } from '@/api/login'
 export default {
   name: 'LoginComponent',
   data () {
     return {
-      picCode: '', // 用户输入的图形验证码
       picKey: '', // 每个图形验证码的唯一标识
-      picUrl: '' // 用于渲染的图形验证码的图片地址
+      picUrl: '', // 用于渲染的图形验证码的图片地址
+      totalSecond: 60, // 总倒计时时间
+      second: 60, // 倒计时时间
+      timer: null, // 倒计时定时器对象
+      mobile: '', // 用户输入的手机号
+      picCode: '' // 用户输入的图形验证码
+
     }
   },
   async created () {
@@ -45,11 +52,52 @@ export default {
   },
   methods: {
     async getPicCode () {
-      const res = await request.get('/captcha/image')
+      const res = await getPicCode()
       const { data: { base64, key } } = res
       this.picUrl = base64
       this.picKey = key
+    },
+    // 获取短信验证码
+    async getCode () {
+      // 验证手机号和图形验证码是否正确
+      if (!this.isValid()) {
+        return
+      }
+
+      if (!this.timer && this.second === this.totalSecond) {
+        console.log('获取验证码')
+
+        const res = await getMsgCode(this.picCode, this.picKey, this.mobile)
+        console.log(res)
+
+        // 添加倒计时定时器
+        this.timer = setInterval(() => {
+          this.second--
+
+          if (this.second <= 0) {
+            clearInterval(this.timer)
+            this.timer = null // 重置定时器 id
+            this.second = this.totalSecond // 归零
+          }
+        }, 1000)
+      }
+    },
+    // 验证 手机号 和 图形验证码
+    isValid () {
+      if (!/^1[3-9]\d{9}$/.test(this.mobile)) {
+        this.$toast('请输入正确的手机号')
+        return false
+      }
+      if (!/^\w{4}$/.test(this.picCode)) {
+        this.$toast('请输入正确的图形验证码')
+        return false
+      }
+      return true
     }
+  },
+  destroyed () {
+    // 离开页面时，关闭定时器节省内存
+    clearInterval(this.timer)
   }
 }
 </script>
