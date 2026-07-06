@@ -19,3 +19,19 @@ export const getMsgCode = (cpatchaCode, captchaKey, mobile) => {
     }
   })
 }
+
+// 3. 登录接口
+export const CodeLogin = (smsCode, mobile) => {
+  return request.post('/passport/login', {
+    form: {
+      smsCode,
+      mobile,
+      isParty: false,
+      partyData: {}
+    }
+  }, {
+    headers: {
+      platform: 'H5'
+    }
+  })
+}

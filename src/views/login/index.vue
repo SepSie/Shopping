@@ -18,13 +18,13 @@
           <img v-if="picUrl" :src="picUrl" @click="getPicCode" alt="">
         </div>
         <div class="form-item">
-          <input class="inp" type="text" name="mailcode" placeholder="请输入短信验证码">
+          <input v-model="msgCode" class="inp" type="text" name="mailcode" placeholder="请输入短信验证码">
           <button type="button" @click="getCode">
             {{ this.second === this.totalSecond ? '获取验证码' : this.second + '秒后重新获取' }}
           </button>
         </div>
 
-        <div class="login-btn">登录</div>
+        <div @click="login" class="login-btn">登录</div>
       </form>
     </div>
 
@@ -32,7 +32,7 @@
 </template>
 
 <script>
-import { getPicCode, getMsgCode } from '@/api/login'
+import { getPicCode, getMsgCode, CodeLogin } from '@/api/login'
 export default {
   name: 'LoginComponent',
   data () {
@@ -43,7 +43,8 @@ export default {
       second: 60, // 倒计时时间
       timer: null, // 倒计时定时器对象
       mobile: '', // 用户输入的手机号
-      picCode: '' // 用户输入的图形验证码
+      picCode: '', // 用户输入的图形验证码
+      msgCode: '' // 用户输入的短信验证码
 
     }
   },
@@ -51,6 +52,7 @@ export default {
     this.getPicCode()
   },
   methods: {
+    // 获取图形验证码
     async getPicCode () {
       const res = await getPicCode()
       const { data: { base64, key } } = res
@@ -65,10 +67,8 @@ export default {
       }
 
       if (!this.timer && this.second === this.totalSecond) {
-        console.log('获取验证码')
-
-        const res = await getMsgCode(this.picCode, this.picKey, this.mobile)
-        console.log(res)
+        await getMsgCode(this.picCode, this.picKey, this.mobile)
+        this.$toast('短信验证码发送成功')
 
         // 添加倒计时定时器
         this.timer = setInterval(() => {
@@ -93,6 +93,24 @@ export default {
         return false
       }
       return true
+    },
+    // 登录
+    async login () {
+      // 验证手机号和图形验证码是否正确
+      if (!this.isValid()) {
+        return
+      }
+      // 验证短信验证码是否正确
+      if (!/^\d{6}$/.test(this.msgCode)) {
+        this.$toast('请输入正确的短信验证码')
+        return
+      }
+      // 登录
+      const res = await CodeLogin(this.msgCode, this.mobile)
+      console.log(res)
+      this.$toast.success('登录成功')
+      // 登录成功后，跳转到首页
+      this.$router.push('/')
     }
   },
   destroyed () {
