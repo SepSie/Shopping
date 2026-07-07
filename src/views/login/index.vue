@@ -108,6 +108,8 @@ export default {
       // 登录
       const res = await CodeLogin(this.msgCode, this.mobile)
       console.log(res)
+      // 登录成功后，将用户信息存储到 store 中
+      this.$store.commit('user/setUserInfo', res.data)
       this.$toast.success('登录成功')
       // 登录成功后，跳转到首页
       this.$router.push('/')
