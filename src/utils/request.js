@@ -11,6 +11,13 @@ const instance = axios.create({
 // 添加请求拦截器
 instance.interceptors.request.use(function (config) {
   // 在发送请求之前做些什么
+  // 开启loading 禁止背景点击（节流，防止多次无效请求）
+  Toast.loading({
+    message: '加载中...',
+    forbidClick: true, // 禁止背景点击
+    loadingType: 'spinner',
+    duration: 0 // 持续时间无限
+  })
   return config
 }, function (error) {
   // 对请求错误做些什么
@@ -27,6 +34,9 @@ instance.interceptors.response.use(function (response) {
     Toast(res.message)
     // 抛出一个错误的Promise
     return Promise.reject(res.message)
+  } else {
+    // 正确情况，直接走业务核心逻辑，清除loading
+    Toast.clear()
   }
   return res
 }, function (error) {
