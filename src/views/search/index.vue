@@ -42,6 +42,8 @@ export default {
       }
       this.history.unshift(key)
       setHistory(this.history)
+      // 跳转至搜索列表页
+      this.$router.push({ path: `/searchlist?search=${key}` })
     },
     clear () {
       setHistory([])

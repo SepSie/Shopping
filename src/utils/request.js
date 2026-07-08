@@ -4,7 +4,7 @@ import { Toast } from 'vant'
 // 好处：不会污染原来的axios实例
 const instance = axios.create({
   baseURL: '/api',
-  timeout: 1000
+  timeout: 10000
 })
 
 // 自定义配置：请求 / 响应拦截器
