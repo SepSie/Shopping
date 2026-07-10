@@ -5,7 +5,7 @@ export const getProList = (obj) => {
   const { categoryId, goodsName, page } = obj
   return request.get('/goods/list', {
     params: {
-      ...(categoryId != null && { categoryId }),
+      categoryId,
       goodsName,
       page
     }
