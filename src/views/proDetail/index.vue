@@ -68,10 +68,11 @@
         <van-icon name="wap-home-o" />
         <span>首页</span>
       </div>
-      <div class="icon-cart">
-        <van-icon name="shopping-cart-o" />
-        <span>购物车</span>
-      </div>
+    <div class="icon-cart">
+      <span v-if="cartTotal > 0" class="num">{{ cartTotal }}</span>
+      <van-icon name="shopping-cart-o" />
+      <span>购物车</span>
+    </div>
       <div @click="addFn" class="btn-add">加入购物车</div>
       <div @click="buyFn" class="btn-buy">立刻购买</div>
     </div>
@@ -99,7 +100,7 @@
           <CountBox v-model="addCount"></CountBox>
         </div>
         <div class="showbtn" v-if="detail.stock_total > 0">
-          <div class="btn" v-if="mode === 'cart'">加入购物车</div>
+          <div class="btn" v-if="mode === 'cart'" @click="addCart">加入购物车</div>
           <div class="btn now" v-else>立刻购买</div>
         </div>
         <div class="btn-none" v-else>该商品已抢完</div>
@@ -110,6 +111,7 @@
 
 <script>
 import { getProDetail, getProComment } from '@/api/product'
+import { addCart } from '@/api/cart'
 import defaultAvatar from '@/assets/default-avatar.png'
 import CountBox from '@/components/CountBox'
 export default {
@@ -127,7 +129,8 @@ export default {
       defaultAvatar: defaultAvatar,
       showPannel: false,
       mode: 'cart', // 弹层模式
-      addCount: 1 // 数字框绑定的数据
+      addCount: 1, // 数字框绑定的数据
+      cartTotal: 0 // 购物车数量
     }
   },
   computed: {
@@ -166,6 +169,32 @@ export default {
     buyFn () {
       this.showPannel = true
       this.mode = 'buy'
+    },
+    // 加入购物车
+    async addCart () {
+      // 判断token是否存在
+      if (!this.$store.getters.token) {
+        this.$dialog.confirm({
+          title: '温馨提示',
+          message: '此时需要登录才能进行操作哦~',
+          confirmButtonText: '去登录',
+          cancelButtonText: '再逛逛'
+        }).then(() => {
+          // 如果希望，跳转到登录 => 登录后能回跳回来，需要再跳转
+          this.$router.replace({
+            path: '/login',
+            query: {
+              backUrl: this.$route.fullPath
+            }
+          })
+        }).catch(() => {})
+        return
+      }
+
+      const { data } = await addCart(this.goodsId, this.addCount, this.detail.skuList[0].goods_sku_id)
+      this.cartTotal = data.cartTotal
+      this.$toast.success('加入购物车成功')
+      this.showPannel = false
     }
   }
 }
@@ -362,6 +391,23 @@ export default {
   }
   .btn-none {
     background-color: #cccccc;
+  }
+}
+
+.footer .icon-cart {
+  position: relative;
+  padding: 0 6px;
+  .num {
+    z-index: 999;
+    position: absolute;
+    top: -2px;
+    right: 0;
+    min-width: 16px;
+    padding: 0 4px;
+    color: #fff;
+    text-align: center;
+    background-color: #ee0a24;
+    border-radius: 50%;
   }
 }
 </style>

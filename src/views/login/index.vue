@@ -111,8 +111,12 @@ export default {
       // 登录成功后，将用户信息存储到 store 中
       this.$store.commit('user/setUserInfo', res.data)
       this.$toast.success('登录成功')
-      // 登录成功后，跳转到首页
-      this.$router.push('/')
+
+      // 进行判断，看有无回跳地址
+      // 如果有 => 说明是其他页面，拦截到登录来的，需要回跳
+      // 如果没有 => 正常去首页
+      const url = this.$route.query.backUrl || '/'
+      this.$router.replace(url)
     }
   },
   destroyed () {

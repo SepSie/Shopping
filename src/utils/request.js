@@ -1,4 +1,5 @@
 import axios from 'axios'
+import store from '@/store'
 import { Toast } from 'vant'
 // 创建axios实例，将来对创建出来的axios实例自定义配置
 // 好处：不会污染原来的axios实例
@@ -18,6 +19,14 @@ instance.interceptors.request.use(function (config) {
     loadingType: 'spinner',
     duration: 0 // 持续时间无限
   })
+
+  // 只要有token，就在请求中携带，便于请求需要授权的接口
+  const token = store.getters.token
+  if (token) {
+    config.headers['Access-Token'] = token
+    config.headers.platform = 'H5'
+  }
+
   return config
 }, function (error) {
   // 对请求错误做些什么

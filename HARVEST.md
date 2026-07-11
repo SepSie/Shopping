@@ -215,6 +215,60 @@ const router = new VueRouter({
 </template>
 ```
 
+#### 跳转 - push & replace
+
+- **`push`**：**添加**一条新记录（像点击链接），点击浏览器后退按钮可以回到当前页。
+- **`replace`**：**替换**当前记录（像重定向），点击浏览器后退按钮**不会**回到当前页，而是回到更早的页面。
+
+```javascript
+// 使用 push 跳转到 /pageB
+this.$router.push('/pageB')
+// 历史记录：/pageA -> /pageB
+// 点击后退：回到 /pageA
+
+// 使用 replace 跳转到 /pageB
+this.$router.replace('/pageB')
+// 历史记录：/pageA 被替换为 /pageB （实际栈里只有 /pageB）
+// 点击后退：回到 /pageA 之前的页面（甚至可能退出应用）
+```
+
+##### 在项目中的应用 - 页面回跳
+
+```javascript
+// src/views/proDetail/index.vue
+
+// 加入购物车
+    async addCart () {
+      // 判断token是否存在
+      if (!this.$store.getters.token) {
+        this.$dialog.confirm({
+          title: '温馨提示',
+          message: '此时需要登录才能进行操作哦~',
+          confirmButtonText: '去登录',
+          cancelButtonText: '再逛逛'
+        }).then(() => {
+          // 如果希望，跳转到登录 => 登录后能回跳回来，需要再跳转
+          this.$router.replace({
+            path: '/login',
+            query: {
+              backUrl: this.$route.fullPath
+            }
+          })
+        }).catch(() => {})
+        return
+      }
+```
+
+```javascript
+// src/views/login/index.vue
+
+// 进行判断，看有无回跳地址
+// 如果有 => 说明是其他页面，拦截到登录来的，需要回跳
+// 如果没有 => 正常去首页
+const url = this.$route.query.backUrl || '/'
+this.$router.replace(url)
+```
+
 ------
 
 
@@ -285,6 +339,23 @@ instance.interceptors.response.use(function (response) {
 
 // 导出配置好的axios实例
 export default instance
+```
+
+#### Token携带
+
+通过**config.headers**对每次请求携带上token，便于对需要授权的接口的请求
+
+```javascript
+instance.interceptors.request.use(function (config) {
+  // 只要有token，就在请求中携带，便于请求需要授权的接口
+  const token = store.getters.token
+  if (token) {
+    config.headers['Access-Token'] = token
+    config.headers.platform = 'H5'
+  }
+
+  return config
+}
 ```
 
 ------
