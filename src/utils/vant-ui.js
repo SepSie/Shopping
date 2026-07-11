@@ -1,7 +1,8 @@
 // 按需导入
 import Vue from 'vue'
-import { Icon, Button, Switch, Rate, Tabbar, TabbarItem, NavBar, Toast, Search, Swipe, SwipeItem, Grid, GridItem, Lazyload } from 'vant'
+import { ActionSheet, Icon, Button, Switch, Rate, Tabbar, TabbarItem, NavBar, Toast, Search, Swipe, SwipeItem, Grid, GridItem, Lazyload } from 'vant'
 
+Vue.use(ActionSheet)
 Vue.use(Icon)
 Vue.use(Button)
 Vue.use(Toast)
