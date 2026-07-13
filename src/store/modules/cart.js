@@ -21,5 +21,24 @@ export default {
       context.commit('setCartList', list)
     }
   },
-  getters: {}
+  getters: {
+    // 求所有商品的累加总数
+    totalNum (state) {
+      return state.cartList.reduce((sum, item) => sum + item.goods_num, 0)
+    },
+    // 选中的商品项
+    selCartList (state) {
+      return state.cartList.filter(item => item.isChecked)
+    },
+    // 选中的总价
+    selPrice (state, getters) {
+      return getters.selCartList.reduce((sum, item) => {
+        return sum + item.goods_num * item.goods.goods_price_min
+      }, 0).toFixed(2)
+    },
+    // 选中的商品数量
+    selNum (state, getters) {
+      return getters.selCartList.reduce((sum, item) => sum + item.goods_num, 0)
+    }
+  }
 }
