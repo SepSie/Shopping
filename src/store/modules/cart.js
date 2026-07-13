@@ -1,4 +1,5 @@
-import { getCartList, updateCart } from '@/api/cart'
+import { delSelect, getCartList, updateCart } from '@/api/cart'
+import { Toast } from 'vant'
 
 export default {
   namespaced: true,
@@ -42,6 +43,15 @@ export default {
       context.commit('changeCount', { goodsId, goodsNum })
       // 再同步到后台
       await updateCart(goodsId, goodsNum, goodsSkuId)
+    },
+    // 删除选中商品
+    async delSelectAction (context) {
+      const cartIds = context.getters.selCartList.map(item => item.id)
+      await delSelect(cartIds)
+      Toast('删除成功')
+
+      // 再次从本地拉取
+      context.dispatch('getCartAction')
     }
   },
   getters: {
