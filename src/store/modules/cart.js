@@ -10,6 +10,17 @@ export default {
   mutations: {
     setCartList (state, newList) {
       state.cartList = newList
+    },
+    // 切换选中状态
+    toggleCheck (state, goodsId) {
+      const good = state.cartList.find(item => item.goods_id === goodsId)
+      good.isChecked = !good.isChecked
+    },
+    // 切换全选状态
+    toggleAllCheck (state, flag) {
+      state.cartList.forEach(item => {
+        item.isChecked = flag
+      })
     }
   },
   actions: {
@@ -39,6 +50,10 @@ export default {
     // 选中的商品数量
     selNum (state, getters) {
       return getters.selCartList.reduce((sum, item) => sum + item.goods_num, 0)
+    },
+    // 是否全部勾选
+    isAllChecked (state) {
+      return state.cartList.every(item => item.isChecked)
     }
   }
 }
