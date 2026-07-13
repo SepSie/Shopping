@@ -1,4 +1,4 @@
-import { getCartList } from '@/api/cart'
+import { getCartList, updateCart } from '@/api/cart'
 
 export default {
   namespaced: true,
@@ -21,6 +21,11 @@ export default {
       state.cartList.forEach(item => {
         item.isChecked = flag
       })
+    },
+    // 修改数字框数量
+    changeCount (state, { goodsId, goodsNum }) {
+      const good = state.cartList.find(item => item.goods_id === goodsId)
+      good.goods_num = goodsNum
     }
   },
   actions: {
@@ -30,6 +35,13 @@ export default {
         item.isChecked = true
       })
       context.commit('setCartList', list)
+    },
+    // 更新购物车列表
+    async updateCartAction (context, { goodsId, goodsNum, goodsSkuId }) {
+      // 先本地修改
+      context.commit('changeCount', { goodsId, goodsNum })
+      // 再同步到后台
+      await updateCart(goodsId, goodsNum, goodsSkuId)
     }
   },
   getters: {

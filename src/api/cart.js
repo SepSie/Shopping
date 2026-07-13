@@ -13,3 +13,12 @@ export const addCart = (goodsId, goodsNum, goodsSkuId) => {
 export const getCartList = () => {
   return request.get('/cart/list')
 }
+
+// 更新购物车列表
+export const updateCart = (goodsId, goodsNum, goodsSkuId) => {
+  return request.post('/cart/update', {
+    goodsId,
+    goodsNum,
+    goodsSkuId
+  })
+}

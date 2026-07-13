@@ -21,7 +21,8 @@
           <span class="tit text-ellipsis-2">{{ item.goods.goods_name }}</span>
           <span class="bottom">
             <div class="price">¥ <span>{{ item.goods.goods_price_min }}</span></div>
-            <CountBox :value="item.goods_num"></CountBox>
+            <!-- 既希望保留原本的形参，又需要通过调用函数传参 => 箭头函数包装一层 -->
+            <CountBox @input="(value) => changeCount(item.goods_id, value, item.goods_sku_id)" :value="item.goods_num"></CountBox>
           </span>
         </div>
       </div>
@@ -73,6 +74,14 @@ export default {
     // 切换全选状态
     toggleAllCheck () {
       this.$store.commit('cart/toggleAllCheck', !this.isAllChecked)
+    },
+    // 修改数字框数量
+    changeCount (goodsId, goodsNum, goodsSkuId) {
+      this.$store.dispatch('cart/updateCartAction', {
+        goodsId,
+        goodsNum,
+        goodsSkuId
+      })
     }
   }
 }
