@@ -40,7 +40,7 @@
             <span>合计：</span>
             <span>¥ <i class="totalPrice">{{ selPrice }}</i></span>
           </div>
-          <div v-if="!isEdit" class="goPay" :class="{'disabled': selNum === 0}">结算({{ selNum }})</div>
+          <div v-if="!isEdit" @click="goPay" class="goPay" :class="{'disabled': selNum === 0}">结算({{ selNum }})</div>
           <div v-else @click="delSelect" class="delete" :class="{'disabled': selNum === 0}">删除</div>
         </div>
       </div>
@@ -109,6 +109,20 @@ export default {
       // 调用删除选中商品接口
       await this.$store.dispatch('cart/delSelectAction')
       this.isEdit = false
+    },
+    // 结算
+    goPay () {
+      if (this.selNum === 0) {
+        return
+      }
+      // 传递参数
+      this.$router.push({
+        path: '/pay',
+        query: {
+          mode: 'cart',
+          cartIds: this.selCartList.map(item => item.id).join(',')
+        }
+      })
     }
   },
   watch: {
