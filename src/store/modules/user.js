@@ -13,6 +13,13 @@ export default {
       setInfo(obj)
     }
   },
-  actions: {},
+  actions: {
+    logout (context) {
+      // 清除个人信息
+      context.commit('setUserInfo', {})
+      // 清除 购物车列表(跨域)
+      context.commit('cart/setCartList', [], { root: true })
+    }
+  },
   getters: {}
 }

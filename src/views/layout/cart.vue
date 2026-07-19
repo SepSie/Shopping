@@ -81,7 +81,6 @@ export default {
     if (this.isLogin) {
       // 调用购物车列表接口
       this.$store.dispatch('cart/getCartAction')
-      this.cartList = this.$store.state.cart.cartList
     }
   },
   methods: {
