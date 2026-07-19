@@ -101,7 +101,7 @@
         </div>
         <div class="showbtn" v-if="detail.stock_total > 0">
           <div class="btn" v-if="mode === 'cart'" @click="addCart">加入购物车</div>
-          <div class="btn now" v-else>立刻购买</div>
+          <div @click="goPay" class="btn now" v-else>立刻购买</div>
         </div>
         <div class="btn-none" v-else>该商品已抢完</div>
       </div>
@@ -112,10 +112,12 @@
 <script>
 import { getProDetail, getProComment } from '@/api/product'
 import { addCart } from '@/api/cart'
+import loginConfirm from '@/mixins/loginConfirm'
 import defaultAvatar from '@/assets/default-avatar.png'
 import CountBox from '@/components/CountBox'
 export default {
   name: 'ProDetail',
+  mixins: [loginConfirm],
   components: {
     CountBox
   },
@@ -172,22 +174,7 @@ export default {
     },
     // 加入购物车
     async addCart () {
-      // 判断token是否存在
-      if (!this.$store.getters.token) {
-        this.$dialog.confirm({
-          title: '温馨提示',
-          message: '此时需要登录才能进行操作哦~',
-          confirmButtonText: '去登录',
-          cancelButtonText: '再逛逛'
-        }).then(() => {
-          // 如果希望，跳转到登录 => 登录后能回跳回来，需要再跳转
-          this.$router.replace({
-            path: '/login',
-            query: {
-              backUrl: this.$route.fullPath
-            }
-          })
-        }).catch(() => {})
+      if (this.loginConfirm()) {
         return
       }
 
@@ -195,6 +182,22 @@ export default {
       this.cartTotal = data.cartTotal
       this.$toast.success('加入购物车成功')
       this.showPannel = false
+    },
+    // 跳转支付
+    goPay () {
+      if (this.loginConfirm()) {
+        return
+      }
+
+      this.$router.push({
+        path: '/pay',
+        query: {
+          mode: 'buyNow',
+          goodsId: this.goodsId,
+          goodsNum: this.addCount,
+          goodsSkuId: this.detail.skuList[0].goods_sku_id
+        }
+      })
     }
   }
 }
