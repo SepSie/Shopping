@@ -1,12 +1,5 @@
 import Vue from 'vue'
 import VueRouter from 'vue-router'
-import Layout from '@/views/layout'
-import Login from '@/views/login'
-import SearchList from '@/views/search/list'
-import Search from '@/views/search'
-import ProDetail from '@/views/proDetail'
-import Pay from '@/views/pay'
-import MyOrder from '@/views/myOrder'
 
 import Home from '@/views/layout/home'
 import Category from '@/views/layout/category'
@@ -14,6 +7,14 @@ import Cart from '@/views/layout/cart'
 import User from '@/views/layout/user'
 
 import store from '@/store'
+
+const Layout = () => import('@/views/layout')
+const Login = () => import('@/views/login')
+const SearchList = () => import('@/views/search/list')
+const Search = () => import('@/views/search')
+const ProDetail = () => import('@/views/proDetail')
+const Pay = () => import('@/views/pay')
+const MyOrder = () => import('@/views/myOrder')
 
 Vue.use(VueRouter)
 

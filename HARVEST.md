@@ -623,3 +623,147 @@ router.beforeEach((to, from, next) => {
 })
 ```
 
+------
+
+
+
+### 11.mixins模块复用
+
+**Mixins** 是 Vue.js 中一种**分发可复用功能**的方式，可以将多个组件共用的选项（data、methods、computed、生命周期钩子等）抽取成一个独立的对象，然后在需要的组件中混入使用。
+
+#### 背景
+
+假设你有多个组件都需要：
+
+- 相同的 `data` 数据
+- 相同的方法（如格式化日期、防抖节流）
+- 相同的生命周期逻辑（如页面加载时请求数据）
+
+如果不复用，每个组件都要重复写一遍，造成代码冗余和维护困难。Mixins 就是解决这个问题的。
+
+#### 示例 - 复用登录确认逻辑
+
+##### 定义
+
+```javascript
+// src/mixins/loginConfirm.js
+
+export default {
+  methods: {
+    // 登录确认
+    loginConfirm () {
+      // 判断token是否存在
+      if (!this.$store.getters.token) {
+        this.$dialog.confirm({
+          title: '温馨提示',
+          message: '此时需要登录才能进行操作哦~',
+          confirmButtonText: '去登录',
+          cancelButtonText: '再逛逛'
+        }).then(() => {
+          // 如果希望，跳转到登录 => 登录后能回跳回来，需要再跳转
+          this.$router.replace({
+            path: '/login',
+            query: {
+              backUrl: this.$route.fullPath
+            }
+          })
+        }).catch(() => {})
+        return true
+      }
+      return false
+    }
+  }
+}
+```
+
+##### 在组件间使用
+
+```javascript
+import loginConfirm from '@/mixins/loginConfirm'
+
+export default {
+  name: 'ProDetail',
+  // 引入
+  mixins: [loginConfirm],
+  components: {
+    CountBox
+  },
+  ...
+}
+  
+// 加入购物车
+async addCart () {
+  if (this.loginConfirm()) {
+    return
+  }
+  ...
+}
+
+// 跳转支付
+goPay () {
+  if (this.loginConfirm()) {
+    return
+  }
+  ...
+}
+```
+
+#### 合并规则
+
+当组件和 Mixin 有**同名选项**时，Vue 有特定的合并策略：
+
+|         选项类型         |          合并规则          |                 示例                 |
+| :----------------------: | :------------------------: | :----------------------------------: |
+|         **data**         |   递归合并，**组件优先**   |         同名 key 以组件为准          |
+|  **methods / computed**  | 同名方法**组件覆盖 mixin** |        组件的方法会覆盖 mixin        |
+|     **生命周期钩子**     | **都会执行**，mixin 先执行 | created、mounted 等都先执行 mixin 的 |
+| **components / filters** |        **组件优先**        |          同名组件以组件为准          |
+
+------
+
+
+
+### 12.项目打包
+
+命令：npm run build 
+
+结果：在项目的根目录会自动创建一个文件夹`dist`, dist中的文件就是打包后的文件，只需要放到服务器中即可。
+
+配置：默认情况下，需要放到服务器根目录打开，如果希望双击运行，需要配置publicPath 配成相对路径
+
+```javascript
+// vue.config.js
+
+const { defineConfig } = require('@vue/cli-service')
+module.exports = defineConfig({
+  publicPath: './',
+  transpileDependencies: true,
+})
+```
+
+#### 优化 - 路由懒加载
+
+当打包构建应用时，JavaScript 包会变得非常大，影响页面加载。如果我们能把不同路由对应的组件分割成不同 的代码块，然后当**路由被访问的时候才加载对应组件**，这样就更加**高效**了。
+
+```js
+import Vue from 'vue'
+import VueRouter from 'vue-router'
+
+// 常用的默认加载
+import Home from '@/views/layout/home'
+import Category from '@/views/layout/category'
+import Cart from '@/views/layout/cart'
+import User from '@/views/layout/user'
+
+import store from '@/store'
+
+// 按需加载
+const Layout = () => import('@/views/layout')
+const Login = () => import('@/views/login')
+const SearchList = () => import('@/views/search/list')
+const Search = () => import('@/views/search')
+const ProDetail = () => import('@/views/proDetail')
+const Pay = () => import('@/views/pay')
+const MyOrder = () => import('@/views/myOrder')
+```
+
